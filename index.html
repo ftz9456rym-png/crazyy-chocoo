@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  >
+
+  <title>Crazy Choco</title>
+
+  <!-- Telegram Mini App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4c95d;
+      --black: #111;
+      --white: #fff;
+      --gray: #eeeeee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--black);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    #app {
+      min-height: 100vh;
+      padding-bottom: 85px;
+    }
+
+    .page {
+      display: none;
+      padding: 20px 16px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* ACCUEIL */
+
+    .hero {
+      text-align: center;
+      padding: 35px 5px;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .delivery {
+      display: inline-block;
+      background: white;
+      border: 3px solid black;
+      padding: 12px 15px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    h2 {
+      margin: 20px 0;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    /* CATEGORIES */
+
+    .categories {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .category {
+      min-height: 160px;
+      background: white;
+      border: 3px solid black;
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 black;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .category:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 black;
+    }
+
+    .category-icon {
+      font-size: 55px;
+      margin-bottom: 12px;
+    }
+
+    /* RETOUR */
+
+    .back {
+      background: white;
+      border: 2px solid black;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+    }
+
+    /* SOUS-CATEGORIES */
+
+    .subcategories {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subcategory {
+      background: white;
+      border: 3px solid black;
+      border-radius: 15px;
+      box-shadow: 4px 4px 0 black;
+
+      padding: 18px;
+
+      display: flex;
+      align-items: center;
+      gap: 15px;
+
+      font-size: 17px;
+      font-weight: 900;
+      text-align: left;
+    }
+
+    .subcategory-icon {
+      font-size: 36px;
+    }
+
+    /* PRODUITS */
+
+    .products {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .product {
+      overflow: hidden;
+      background: white;
+      border: 3px solid black;
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 black;
+    }
+
+    .product video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #222;
+    }
+
+    .product-content {
+      padding: 16px;
+    }
+
+    .product-name {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .prices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .price {
+      background: var(--gray);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .add {
+      width: 100%;
+      background: black;
+      color: white;
+      border: 3px solid black;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    /* PANIER */
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cart-item {
+      background: white;
+      border: 2px solid black;
+      border-radius: 12px;
+      padding: 14px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete {
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+    }
+
+    .total {
+      margin-top: 20px;
+      background: white;
+      border: 3px solid black;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 20px;
+    }
+
+    .order {
+      width: 100%;
+      margin-top: 15px;
+      padding: 16px;
+
+      background: black;
+      color: white;
+
+      border: 3px solid black;
+      border-radius: 12px;
+
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    /* NAVIGATION */
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+
+      height: 70px;
+
+      background: white;
+      border-top: 3px solid black;
+
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+
+      z-index: 999;
+    }
+
+    .nav button {
+      background: transparent;
+      border: 0;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      font-size: 21px;
+    }
+
+    .nav span {
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    @media (max-width: 380px) {
+      .hero h1 {
+        font-size: 31px;
+      }
+
+      .categories {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="app">
+
+  <!-- ACCUEIL -->
+
+  <section id="home" class="page active">
+
+    <div class="hero">
+
+      <h1>CRAZY CHOCO</h1>
+
+      <div class="delivery">
+        LIVRAISON RAPIDE ET DISCRÈTE
+      </div>
+
+    </div>
+
+    <h2>CATÉGORIES</h2>
+
+    <div class="categories">
+
+      <button class="category" onclick="openCategory('chocolats')">
+        <span class="category-icon">🍫</span>
+        CHOCOLATS
+      </button>
+
+      <button class="category" onclick="openCategory('infusions')">
+        <span class="category-icon">🪴</span>
+        INFUSIONS
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- CATÉGORIE -->
+
+  <section id="category" class="page">
+
+    <button class="back" onclick="goHome()">
+      ← Retour
+    </button>
+
+    <h2 id="categoryTitle"></h2>
+
+    <div id="subcategories" class="subcategories"></div>
+
+  </section>
+
+
+  <!-- PRODUITS -->
+
+  <section id="products" class="page">
+
+    <button class="back" onclick="goCategory()">
+      ← Retour
+    </button>
+
+    <h2 id="productsTitle"></h2>
+
+    <div id="productList" class="products"></div>
+
+  </section>
+
+
+  <!-- PANIER -->
+
+  <section id="cart" class="page">
+
+    <button class="back" onclick="goProducts()">
+      ← Retour
+    </button>
+
+    <h2>🛒 MON PANIER</h2>
+
+    <div id="cartList" class="cart-list"></div>
+
+    <div class="total">
+      Total :
+      <strong id="total">0 €</strong>
+    </div>
+
+    <button class="order" onclick="order()">
+      💬 CONTACTER LE VENDEUR
+    </button>
+
+  </section>
+
+
+  <!-- MENU BAS -->
+
+  <nav class="nav">
+
+    <button onclick="goHome()">
+      🏠
+      <span>Accueil</span>
+    </button>
+
+    <button onclick="showCart()">
+      🛒
+      <span>Panier</span>
+    </button>
+
+  </nav>
+
+</div>
+
+
+<script>
+
+  /* ==================================
+     TELEGRAM
+  ================================== */
+
+  const tg = window.Telegram?.WebApp;
+
+  if (tg) {
+
+    tg.ready();
+
+    tg.expand();
+
+    if (tg.setHeaderColor) {
+      tg.setHeaderColor("#f4c95d");
+    }
+
+    if (tg.setBackgroundColor) {
+      tg.setBackgroundColor("#f4c95d");
+    }
+
+  }
+
+
+  /* ==================================
+     COMPTE TELEGRAM
+  ================================== */
+
+  /*
+    IMPORTANT :
+
+    Remplace TON_COMPTE_TELEGRAM
+    par ton username Telegram,
+    SANS le @.
+  */
+
+  const TELEGRAM_USERNAME =
+    "TON_COMPTE_TELEGRAM";
+
+
+  /* ==================================
+     CATALOGUE
+  ================================== */
+
+  const catalog = {
+
+    chocolats: {
+
+      title: "🍫 CHOCOLATS",
+
+      subcategories: {
+
+        mousseux: {
+
+          title: "🧽 Mousseux",
+
+          products: [
+
+            {
+              name: "Mousseux Original",
+
+              video: "videos/mousseux.mp4",
+
+              prices: [
+                ["2g", 10],
+                ["4g", 20],
+                ["6g", 30],
+                ["9g", 50],
+                ["10g", 70]
+              ]
+            }
+
+          ]
+
+        },
+
+        filtre: {
+
+          title: "☄️ Filtré",
+
+          products: [
+
+            {
+              name: "Filtré Original",
+
+              video: "videos/filtre.mp4",
+
+              prices: [
+                ["1g", 10],
+                ["2g", 20],
+                ["4g", 30],
+                ["6g", 50],
+                ["10g", 100]
+              ]
+            }
+
+          ]
+
+        }
+
+      }
+
+    },
+
+
+    infusions: {
+
+      title: "🪴 INFUSIONS",
+
+      subcategories: {
+
+        classiques: {
+
+          title: "🌿 Infusions classiques",
+
+          products: [
+
+            {
+              name: "Infusion Bien-être",
+
+              video: "videos/infusion.mp4",
+
+              prices: [
+                ["2g", 10],
+                ["4g", 20],
+                ["6g", 30],
+                ["8g", 40],
+                ["10g", 50]
+              ]
+            }
+
+          ]
+
+        }
+
+      }
+
+    }
+
+  };
+
+
+  /* ==================================
+     VARIABLES
+  ================================== */
+
+  let currentCategory = null;
+
+  let currentSubcategory = null;
+
+  let cart = [];
+
+
+  /* ==================================
+     NAVIGATION
+  ================================== */
+
+  function showPage(id) {
+
+    document
+      .querySelectorAll(".page")
+      .forEach(page => {
+        page.classList.remove("active");
+      });
+
+    document
+      .getElementById(id)
+      .classList.add("active");
+
+    window.scrollTo(0, 0);
+  }
+
+
+  function goHome() {
+
+    currentCategory = null;
+
+    currentSubcategory = null;
+
+    showPage("home");
+  }
+
+
+  function goCategory() {
+
+    showPage("category");
+  }
+
+
+  function goProducts() {
+
+    showPage("products");
+  }
+
+
+  /* ==================================
+     CATEGORIES
+  ================================== */
+
+  function openCategory(categoryId) {
+
+    const category =
+      catalog[categoryId];
+
+    if (!category) return;
+
+    currentCategory =
+      categoryId;
+
+    document
+      .getElementById("categoryTitle")
+      .textContent =
+      category.title;
+
+    const container =
+      document.getElementById(
+        "subcategories"
+      );
+
+    container.innerHTML = "";
+
+
+    Object.entries(
+      category.subcategories
+    ).forEach(
+      ([id, subcategory]) => {
+
+        const button =
+          document.createElement("button");
+
+        button.className =
+          "subcategory";
+
+        button.innerHTML = `
+          <span class="subcategory-icon">
+            ${getIcon(subcategory.title)}
+          </span>
+
+          <span>
+            ${subcategory.title}
+          </span>
+        `;
+
+        button.onclick = () =>
+          openSubcategory(id);
+
+        container.appendChild(button);
+
+      }
+    );
+
+
+    showPage("category");
+  }
+
+
+  /* ==================================
+     SOUS-CATEGORIES
+  ================================== */
+
+  function openSubcategory(id) {
+
+    const category =
+      catalog[currentCategory];
+
+    const subcategory =
+      category.subcategories[id];
+
+    if (!subcategory) return;
+
+    currentSubcategory =
+      id;
+
+    document
+      .getElementById("productsTitle")
+      .textContent =
+      subcategory.title;
+
+    renderProducts(
+      subcategory.products
+    );
+
+    showPage("products");
+  }
+
+
+  /* ==================================
+     PRODUITS
+  ================================== */
+
+  function renderProducts(products) {
+
+    const container =
+      document.getElementById(
+        "productList"
+      );
+
+    container.innerHTML = "";
+
+
+    products.forEach(
+      (product, index) => {
+
+        const element =
+          document.createElement("article");
+
+        element.className =
+          "product";
+
+
+        const prices =
+          product.prices
+          .map(
+            ([weight, price]) => `
+              <div class="price">
+                ${weight} — ${price}€
+              </div>
+            `
+          )
+          .join("");
+
+
+        element.innerHTML = `
+
+          <video
+            controls
+            playsinline
+            preload="metadata">
+
+            <source
+              src="${product.video}"
+              type="video/mp4">
+
+            Votre navigateur ne supporte
+            pas la vidéo.
+
+          </video>
+
+
+          <div class="product-content">
+
+            <div class="product-name">
+              ${product.name}
+            </div>
+
+            <div class="prices">
+              ${prices}
+            </div>
+
+            <button
+              class="add"
+              onclick="addToCart(${index})">
+
+              🛒 AJOUTER AU PANIER
+
+            </button>
+
+          </div>
+
+        `;
+
+
+        container.appendChild(element);
+
+      }
+    );
+
+  }
+
+
+  /* ==================================
+     PANIER
+  ================================== */
+
+  function addToCart(index) {
+
+    const category =
+      catalog[currentCategory];
+
+    const subcategory =
+      category.subcategories[
+        currentSubcategory
+      ];
+
+    const product =
+      subcategory.products[index];
+
+
+    cart.push({
+
+      name: product.name,
+
+      category: subcategory.title
+
+    });
+
+
+    updateCart();
+
+
+    if (tg?.showAlert) {
+
+      tg.showAlert(
+        "Produit ajouté au panier 🛒"
+      );
+
+    } else {
+
+      alert(
+        "Produit ajouté au panier 🛒"
+      );
+
+    }
+
+  }
+
+
+  function removeFromCart(index) {
+
+    cart.splice(index, 1);
+
+    updateCart();
+
+  }
+
+
+  function updateCart() {
+
+    const container =
+      document.getElementById(
+        "cartList"
+      );
+
+    container.innerHTML = "";
+
+
+    if (cart.length === 0) {
+
+      container.innerHTML = `
+        <div class="cart-item">
+          Votre panier est vide.
+        </div>
+      `;
+
+      document
+        .getElementById("total")
+        .textContent = "0 €";
+
+      return;
+
+    }
+
+
+    cart.forEach(
+      (item, index) => {
+
+        const element =
+          document.createElement("div");
+
+        element.className =
+          "cart-item";
+
+
+        element.innerHTML = `
+
+          <div>
+            <strong>
+              ${item.name}
+            </strong>
+
+            <br>
+
+            <small>
+              ${item.category}
+            </small>
+          </div>
+
+          <button
+            class="delete"
+            onclick="removeFromCart(${index})">
+
+            ❌
+
+          </button>
+
+        `;
+
+
+        container.appendChild(element);
+
+      }
+    );
+
+
+    document
+      .getElementById("total")
+      .textContent =
+      "À confirmer";
+
+  }
+
+
+  function showCart() {
+
+    updateCart();
+
+    showPage("cart");
+
+  }
+
+
+  /* ==================================
+     CONTACT TELEGRAM
+  ================================== */
+
+  function order() {
+
+    if (cart.length === 0) {
+
+      if (tg?.showAlert) {
+
+        tg.showAlert(
+          "Votre panier est vide."
+        );
+
+      } else {
+
+        alert(
+          "Votre panier est vide."
+        );
+
+      }
+
+      return;
+
+    }
+
+
+    const products =
+      cart
+      .map(
+        item =>
+          `• ${item.name} — ${item.category}`
+      )
+      .join("\n");
+
+
+    const message =
+      `Bonjour 👋\n\n` +
+      `Je souhaite avoir des informations ` +
+      `sur les produits suivants :\n\n` +
+      products;
+
+
+    const url =
+      "https://t.me/" +
+      TELEGRAM_USERNAME +
+      "?text=" +
+      encodeURIComponent(message);
+
+
+    if (tg?.openTelegramLink) {
+
+      tg.openTelegramLink(url);
+
+    } else {
+
+      window.open(
+        url,
+        "_blank"
+      );
+
+    }
+
+  }
+
+
+  /* ==================================
+     ICÔNES
+  ================================== */
+
+  function getIcon(title) {
+
+    if (title.includes("Mousseux"))
+      return "🧽";
+
+    if (title.includes("Filtré"))
+      return "☄️";
+
+    if (title.includes("Infusion"))
+      return "🌿";
+
+    return "📦";
+
+  }
+
+
+  /* ==================================
+     INITIALISATION
+  ================================== */
+
+  updateCart();
+
+</script>
+
+</body>
+</html>
